@@ -20,7 +20,7 @@ The server binds to localhost and stores data in `studybuddy.sqlite`. It tries G
 | Anamika | Results | To be confirmed |
 | Rushikesh | Progress Dashboard | To be confirmed |
 
-The starter places backend routes in `server.js` and browser interactions in `public/app.js`. Split ownership into separate files together before concurrent work. Generated quiz answers are retained on the server until the attempt is submitted. Attempts and notes persist in SQLite. The example timer is five minutes for the whole quiz and submits unanswered questions when time runs out; confirm this behavior with the team.
+The backend routes are in `backend/routes/` and the corresponding frontend modules are in `public/`: `notes.js` (Santosh), `study.js` (Krishna), `quiz.js` (Ranjeet), `results.js` (Anamika), and `progress.js` (Rushikesh). `server.js` starts the server and connects the routes. The database, LLM client, and helpers in `backend/`, along with `public/app.js` and `public/shared.js`, are shared files; coordinate changes to them. Generated quiz answers are retained on the server until the attempt is submitted. Attempts and notes persist in SQLite. The example timer is five minutes for the whole quiz and submits unanswered questions when time runs out; confirm this behavior with the team.
 
 ## Remaining integration work
 

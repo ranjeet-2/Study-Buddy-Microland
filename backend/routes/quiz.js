@@ -1,0 +1,8 @@
+import { send, body, note, text } from '../shared.js';
+import { db } from '../database.js';
+import { generate } from '../llm.js';
+function quizValid(q, count, type) {return Array.isArray(q) && q.length===count && q.every(x=>text(x.question)&&text(x.topic)&&text(x.answer)&&text(x.explanation)&&x.type===type&&Array.isArray(x.options)&&x.options.every(text)&&x.options.includes(x.answer)&&(type==='mcq'?x.options.length===4:x.options.length===2&&x.options.includes('True')&&x.options.includes('False')));}
+export async function quizRoutes(req, res, url) {
+if(req.method==='POST' && url.pathname==='/api/quizzes') {const b=await body(req),n=note(b.note_id), count=Number(b.count);if(!n||!Number.isInteger(count)||count<5||count>10||!['mcq','true_false'].includes(b.type)||!['easy','medium','hard'].includes(b.difficulty))return send(res,400,{error:'Select a note, 5–10 questions, difficulty and question type.'});const out=await generate(`Create exactly ${count} ${b.difficulty} ${b.type} questions answerable from these notes. Return JSON {"questions":[{"type":"${b.type}","topic":"...","question":"...","options":[...],"answer":"one of options","explanation":"..."}]}. MCQ must have four options, true_false must have exactly True and False. Notes:\n${n.content}`);if(!quizValid(out.questions,count,b.type))throw new Error('AI returned an invalid quiz. Please generate it again.');const id=crypto.randomUUID();db.prepare('INSERT INTO quizzes VALUES (?,?,?,?)').run(id,n.id,JSON.stringify(out.questions),new Date().toISOString());return send(res,200,{id,questions:out.questions.map(({answer,explanation,...q},i)=>({...q,id:i}))});}
+return false;
+}
